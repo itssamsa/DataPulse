@@ -1,0 +1,19 @@
+# Variables privadas
+.env
+.env.*
+
+# Entornos virtuales
+venv/
+.venv/
+
+# Archivos temporales
+__pycache__/
+*.py[cod]
+
+# Reportes generados
+reportes_generados/
+reporte_usuarios_*.pdf
+reporte_usuarios_*.xlsx
+
+# Script local
+crear_admin.py

@@ -3,7 +3,8 @@ from app.routes.usuarios import router as usuarios_router
 from app.routes.metricas import router as metricas_router
 from app.routes.reportes import router as reportes_router
 from app.routes.empresas import router as empresas_router
-
+from app.routes.actividades import router as actividades_router
+from app.routes.analisis import router as analisis_router
 
 app = FastAPI(
     title="DataPulse API",
@@ -15,3 +16,5 @@ app.include_router(usuarios_router)
 app.include_router(metricas_router)
 app.include_router(reportes_router)
 app.include_router(empresas_router)
+app.include_router(actividades_router)
+app.include_router(analisis_router)

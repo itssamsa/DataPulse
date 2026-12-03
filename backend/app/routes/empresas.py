@@ -1,95 +1,90 @@
-from fastapi import APIRouter
+
+from fastapi import APIRouter, Depends, HTTPException
+from bson import ObjectId
+
 from app.database import db
-from app.models.empresa import Empresa
+from app.utils.security import obtener_usuario_actual
 
 router = APIRouter()
 
-# Crear empresa
-@router.post("/empresas")
-def crear_empresa(empresa: Empresa):
 
-    existe = db.empresas.find_one(
-        {
-            "nit": empresa.nit
-        }
-    )
-
-    if existe:
-        return {
-            "mensaje": "Ya existe una empresa con este NIT"
-        }
-
-    nueva_empresa = {
-        "nombre": empresa.nombre,
-        "nit": empresa.nit,
-        "estado": empresa.estado
-    }
-
-    resultado = db.empresas.insert_one(
-        nueva_empresa
-    )
-
-    return {
-        "mensaje": "Empresa creada correctamente",
-        "id": str(resultado.inserted_id)
-    }
-
-# Listar empresas
+# Listar únicamente la empresa del usuario autenticado
 @router.get("/empresas")
-def listar_empresas():
+def listar_empresas(
+    usuario: dict = Depends(obtener_usuario_actual)
+):
+    empresa_id = usuario["empresa_id"]
 
-    empresas = list(
-        db.empresas.find(
-            {},
-            {
-                "_id": 0
-            }
+    if not ObjectId.is_valid(empresa_id):
+        raise HTTPException(
+            status_code=400,
+            detail="Identificador de empresa inválido"
         )
-    )
-
-
-    return empresas
-
-# Obtener empresa por NIT
-@router.get("/empresas/{nit}")
-def obtener_empresa(nit: str):
 
     empresa = db.empresas.find_one(
         {
-            "nit": nit
+            "_id": ObjectId(empresa_id),
+            "estado": True
         },
         {
-            "_id": 0
+            "_id": 1,
+            "nombre": 1,
+            "nit": 1,
+            "estado": 1
         }
     )
 
-    if empresa:
-        return empresa
+    if not empresa:
+        raise HTTPException(
+            status_code=404,
+            detail="Empresa no encontrada o desactivada"
+        )
 
-    return {
-        "mensaje": "Empresa no encontrada"
-    }
+    return [{
+        "id": str(empresa["_id"]),
+        "nombre": empresa["nombre"],
+        "nit": empresa["nit"],
+        "estado": empresa["estado"]
+    }]
 
-# Desactivar empresa
-@router.delete("/empresas/{nit}")
-def eliminar_empresa(nit: str):
 
-    resultado = db.empresas.update_one(
+# Consultar la empresa propia por NIT
+@router.get("/empresas/{nit}")
+def obtener_empresa(
+    nit: str,
+    usuario: dict = Depends(obtener_usuario_actual)
+):
+    empresa_id = usuario["empresa_id"]
+
+    if not ObjectId.is_valid(empresa_id):
+        raise HTTPException(
+            status_code=400,
+            detail="Identificador de empresa inválido"
+        )
+
+    empresa = db.empresas.find_one(
         {
-            "nit": nit
+            "_id": ObjectId(empresa_id),
+            "nit": nit,
+            "estado": True
         },
         {
-            "$set": {
-                "estado": False
-            }
+            "_id": 1,
+            "nombre": 1,
+            "nit": 1,
+            "estado": 1
         }
     )
 
-    if resultado.modified_count > 0:
-        return {
-            "mensaje": "Empresa desactivada"
-        }
+    if not empresa:
+        raise HTTPException(
+            status_code=404,
+            detail="Empresa no encontrada"
+        )
 
     return {
-        "mensaje": "Empresa no encontrada"
+        "id": str(empresa["_id"]),
+        "nombre": empresa["nombre"],
+        "nit": empresa["nit"],
+        "estado": empresa["estado"]
     }

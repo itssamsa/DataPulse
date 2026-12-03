@@ -1,0 +1,15 @@
+
+# Variables privadas
+.env
+.env.*
+
+# Entorno virtual
+venv/
+.venv/
+
+# Archivos temporales de Python
+__pycache__/
+*.py[cod]
+
+# Script local para crear el primer administrador
+crear_admin.py

@@ -1,0 +1,35 @@
+<h3>Indicadores</h3>
+
+<div class="cards-row">
+  @for (k of kpis; track k.titulo) {
+    <app-kpi-card [titulo]="k.titulo" [valor]="k.valor" />
+  }
+</div>
+
+<input type="text" class="buscador" placeholder="🔍 Buscar documento..."
+       [(ngModel)]="busqueda">
+
+<div class="panel">
+  <h3>Carpetas</h3>
+  <div class="carpetas">
+    @for (c of carpetas; track c.nombre) {
+      <div class="carpeta"><span>{{ c.icono }}</span>{{ c.nombre }}</div>
+    }
+  </div>
+</div>
+
+<div class="panel">
+  <h3>Listado de Documentos</h3>
+  <table>
+    <thead>
+      <tr><th>Código</th><th>Área</th><th>Estado</th></tr>
+    </thead>
+    <tbody>
+      @for (d of filtrados(); track d.codigo) {
+        <tr><td>{{ d.codigo }}</td><td>{{ d.area }}</td><td>{{ d.estado }}</td></tr>
+      } @empty {
+        <tr><td colspan="3">Sin resultados</td></tr>
+      }
+    </tbody>
+  </table>
+</div>

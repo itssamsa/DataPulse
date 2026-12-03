@@ -1,0 +1,21 @@
+<h3>Indicadores Clave</h3>
+
+<div class="cards-row">
+  @for (k of kpis; track k.titulo) {
+    <app-kpi-card [titulo]="k.titulo" [valor]="k.valor" />
+  }
+</div>
+
+<div class="panel">
+  <h3>Actividad Reciente</h3>
+  @for (a of actividad; track a) {
+    <p>{{ a }}</p>
+  }
+</div>
+
+<div class="panel">
+  <h3>Alertas del Sistema</h3>
+  @for (a of alertas; track a) {
+    <div class="alerta">{{ a }}</div>
+  }
+</div>

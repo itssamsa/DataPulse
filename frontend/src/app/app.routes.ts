@@ -1,3 +1,25 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './core/auth-guard';
+import { Login } from './pages/login/login';
+import { Shell } from './shared/shell/shell';
+import { Dashboard } from './pages/dashboard/dashboard';
+import { Talento } from './pages/talento/talento';
+import { Gestion } from './pages/gestion/gestion';
+import { Control } from './pages/control/control';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+  { path: 'login', component: Login },
+  {
+    path: '',
+    component: Shell,
+    canActivate: [authGuard],
+    children: [
+      { path: 'dashboard', component: Dashboard },
+      { path: 'talento', component: Talento },
+      { path: 'control', component: Control },
+      { path: 'gestion', component: Gestion },
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+    ],
+  },
+  { path: '**', redirectTo: '' },
+];

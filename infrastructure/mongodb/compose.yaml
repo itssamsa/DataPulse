@@ -1,0 +1,13 @@
+
+services:
+  mongodb:
+    image: mongo:8.0
+    container_name: datapulse_mongodb
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - datapulse_mongodb_data:/data/db
+
+volumes:
+  datapulse_mongodb_data:

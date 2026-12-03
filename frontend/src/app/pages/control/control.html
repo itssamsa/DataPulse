@@ -1,0 +1,129 @@
+@switch (vista()) {
+
+  @case ('home') {
+    <div class="cards-row">
+      <app-kpi-card titulo="Hallazgos abiertos" [valor]="4" />
+      <app-kpi-card titulo="Procesos" valor="82%" />
+      <app-kpi-card titulo="Auditorías en curso" [valor]="3" />
+    </div>
+
+    <div class="panel">
+      <h3>Registro de Hallazgos</h3>
+      <table>
+        <thead>
+          <tr><th>Hora</th><th>Descripción</th><th>Prioridad</th></tr>
+        </thead>
+        <tbody>
+          @for (r of registro; track r.hora) {
+            <tr><td>{{ r.hora }}</td><td>{{ r.descripcion }}</td><td>{{ r.prioridad }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="acciones">
+      <button (click)="ir('auditorias')">Ver Auditorías</button>
+      <button (click)="ir('hallazgos')">Ver Hallazgos</button>
+    </div>
+  }
+
+  @case ('auditorias') {
+    <div class="panel">
+      <h3>Auditorías Registradas</h3>
+      <input type="text" class="buscador" placeholder="Buscar auditoría..."
+             [(ngModel)]="busqueda">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Nombre</th><th>Responsable</th><th>Fecha</th><th>Estado</th></tr>
+        </thead>
+        <tbody>
+          @for (a of auditoriasFiltradas(); track a.id) {
+            <tr>
+              <td>{{ a.id }}</td>
+              <td>{{ a.nombre }}</td>
+              <td>{{ a.responsable }}</td>
+              <td>{{ a.fecha }}</td>
+              <td>{{ a.estado }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5">Sin resultados</td></tr>
+          }
+        </tbody>
+      </table>
+      <div class="acciones">
+        <button class="btn-secundario" (click)="ir('home')">Volver</button>
+        <button (click)="ir('registrar')">Registrar Auditoría</button>
+      </div>
+    </div>
+  }
+
+  @case ('registrar') {
+    <div class="panel">
+      <h3>Registrar Auditoría</h3>
+
+      <div class="campo">
+        <label for="nombre">Nombre:</label>
+        <input id="nombre" type="text" [(ngModel)]="nombre"
+               placeholder="Nombre de la auditoría">
+      </div>
+
+      <div class="campo">
+        <label for="responsable">Responsable:</label>
+        <input id="responsable" type="text" [(ngModel)]="responsable"
+               placeholder="Nombre del responsable">
+      </div>
+
+      <div class="campo">
+        <label for="fecha">Fecha:</label>
+        <input id="fecha" type="date" [(ngModel)]="fecha">
+      </div>
+
+      <div class="campo">
+        <label for="estado">Estado:</label>
+        <select id="estado" [(ngModel)]="estado">
+          <option value="">Selecciona...</option>
+          @for (e of estados; track e) {
+            <option [value]="e">{{ e }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="acciones">
+        <button class="btn-secundario" (click)="ir('auditorias')">Volver</button>
+        <button (click)="guardar()">Guardar</button>
+      </div>
+    </div>
+  }
+
+  @case ('hallazgos') {
+    <div class="panel">
+      <h3>Hallazgos Abiertos</h3>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Hallazgo</th><th>Responsable</th><th>Estado</th></tr>
+        </thead>
+        <tbody>
+          @for (h of hallazgos; track h.id) {
+            <tr>
+              <td>{{ h.id }}</td>
+              <td>{{ h.hallazgo }}</td>
+              <td>{{ h.responsable }}</td>
+              <td>{{ h.estado }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <div class="acciones">
+        <button class="btn-secundario" (click)="ir('home')">Volver</button>
+      </div>
+    </div>
+  }
+
+  @case ('error') {
+    <div class="error-box">
+      <h2>⚠️ Error</h2>
+      <p>Debes completar todos los campos.</p>
+      <button (click)="ir('registrar')">Volver</button>
+    </div>
+  }
+}

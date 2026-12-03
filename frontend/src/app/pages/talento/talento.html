@@ -1,0 +1,39 @@
+<h3>Indicadores</h3>
+
+<div class="cards-row">
+  @for (k of kpis; track k.titulo) {
+    <app-kpi-card [titulo]="k.titulo" [valor]="k.valor" />
+  }
+</div>
+
+<input type="text" class="buscador" placeholder="🔍 Buscar empleado..."
+       [(ngModel)]="busqueda">
+
+<div class="panel">
+  <table>
+    <thead>
+      <tr><th>Nombre</th><th>Cargo</th><th>Estado</th></tr>
+    </thead>
+    <tbody>
+      @for (e of filtrados(); track e.nombre) {
+        <tr><td>{{ e.nombre }}</td><td>{{ e.cargo }}</td><td>{{ e.estado }}</td></tr>
+      } @empty {
+        <tr><td colspan="3">Sin resultados</td></tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<div class="panel">
+  <h3>Información del personal</h3>
+  <p><strong>Horas trabajadas:</strong> 320 h</p>
+  <p><strong>Ausencias:</strong> 5</p>
+  <p><strong>Desempeño promedio:</strong> ★★★★☆ Nivel alto</p>
+</div>
+
+<div class="panel">
+  <h3>Documentos laborales</h3>
+  @for (d of documentos; track d) {
+    <p>{{ d }}</p>
+  }
+</div>

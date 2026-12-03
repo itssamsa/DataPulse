@@ -47,10 +47,17 @@ def reporte_usuarios(
             detail="Empresa no encontrada o desactivada"
         )
 
+    # Obtener únicamente usuarios activos de la empresa
     usuarios = list(
         db.usuarios.find(
-            {"empresa_id": empresa_id},
-            {"_id": 0, "password": 0}
+            {
+                "empresa_id": empresa_id,
+                "estado": True
+            },
+            {
+                "_id": 0,
+                "password": 0
+            }
         )
     )
 

@@ -1,51 +1,58 @@
-from fastapi import APIRouter
+
+from fastapi import APIRouter, Depends, HTTPException
+
 from app.database import db
+from app.utils.security import obtener_usuario_actual
 
 router = APIRouter()
 
-@router.get("/metricas/{empresa_id}")
-def obtener_metricas(empresa_id: str):
 
-    total = db.usuarios.count_documents(
-        {
-            "empresa_id": empresa_id
-        }
-    )
+@router.get("/metricas")
+def obtener_metricas(
+    usuario: dict = Depends(obtener_usuario_actual)
+):
+    empresa_id = usuario["empresa_id"]
 
-    activos = db.usuarios.count_documents(
-        {
-            "empresa_id": empresa_id,
-            "estado": True
-        }
-    )
+    # Verificar que la empresa exista y esté activa
+    empresa = db.empresas.find_one({
+        "_id": __import__("bson").ObjectId(empresa_id),
+        "estado": True
+    })
 
-    inactivos = db.usuarios.count_documents(
-        {
-            "empresa_id": empresa_id,
-            "estado": False
-        }
-    )
+    if not empresa:
+        raise HTTPException(
+            status_code=404,
+            detail="Empresa no encontrada o desactivada"
+        )
 
-    administradores = db.usuarios.count_documents(
-        {
-            "empresa_id": empresa_id,
-            "rol": "Administrador"
-        }
-    )
+    total = db.usuarios.count_documents({
+        "empresa_id": empresa_id
+    })
 
-    analistas = db.usuarios.count_documents(
-        {
-            "empresa_id": empresa_id,
-            "rol": "Analista"
-        }
-    )
+    activos = db.usuarios.count_documents({
+        "empresa_id": empresa_id,
+        "estado": True
+    })
 
-    usuarios_generales = db.usuarios.count_documents(
-        {
-            "empresa_id": empresa_id,
-            "rol": "Usuario general"
-        }
-    )
+    inactivos = db.usuarios.count_documents({
+        "empresa_id": empresa_id,
+        "estado": False
+    })
+
+    administradores = db.usuarios.count_documents({
+        "empresa_id": empresa_id,
+        "rol": "Administrador"
+    })
+
+    analistas = db.usuarios.count_documents({
+        "empresa_id": empresa_id,
+        "rol": "Analista"
+    })
+
+    usuarios_generales = db.usuarios.count_documents({
+        "empresa_id": empresa_id,
+        "rol": "Usuario general"
+    })
 
     return {
         "empresa_id": empresa_id,

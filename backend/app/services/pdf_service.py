@@ -1,13 +1,18 @@
+
+import os
+
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
 from reportlab.lib.styles import getSampleStyleSheet
 
-def generar_pdf(usuarios, empresa_id):
 
-    archivo = f"reporte_usuarios_{empresa_id}.pdf"
+def generar_pdf(usuarios, empresa_id, nombre_archivo):
 
-    documento = SimpleDocTemplate(
-        archivo
-    )
+    carpeta = "reportes_generados"
+    os.makedirs(carpeta, exist_ok=True)
+
+    archivo = os.path.join(carpeta, nombre_archivo)
+
+    documento = SimpleDocTemplate(archivo)
 
     estilos = getSampleStyleSheet()
     contenido = []
@@ -19,9 +24,7 @@ def generar_pdf(usuarios, empresa_id):
         )
     )
 
-    contenido.append(
-        Spacer(1, 20)
-    )
+    contenido.append(Spacer(1, 20))
 
     for usuario in usuarios:
 
@@ -33,16 +36,13 @@ def generar_pdf(usuarios, empresa_id):
         Estado: {usuario.get('estado')}<br/>
         Empresa: {usuario.get('empresa_id')}
         """
-        contenido.append(
-            Paragraph(
-                texto,
-                estilos["Normal"]
-            )
-        )
 
         contenido.append(
-            Spacer(1, 15)
+            Paragraph(texto, estilos["Normal"])
         )
+
+        contenido.append(Spacer(1, 15))
 
     documento.build(contenido)
+
     return archivo

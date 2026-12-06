@@ -39,6 +39,11 @@
 .etiqueta.progreso { background: #dbeafe; color: #1e40af; }
 .etiqueta.completada { background: #d1fadf; color: #027a48; }
 
+/* Gráficas */
+.graficas { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px; }
+.grafica { position: relative; height: 320px; }
+.grafica-ancha { height: 340px; }
+
 /* Botones */
 .btn { padding: 8px 14px; border: 1px solid var(--borde); background: #fff; color: var(--texto); border-radius: 8px; cursor: pointer; }
 .btn:hover { background: var(--fondo); }
@@ -57,5 +62,22 @@
 .modal input, .modal select, .modal textarea { padding: 9px 10px; border: 1px solid var(--borde); border-radius: 8px; font-family: inherit; font-size: 14px; }
 .botones { display: flex; justify-content: flex-end; gap: 8px; }
 .error-campo { color: #b42318; font-size: 12px; }
-.graficas { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px; }
-.grafica { position: relative; height: 320px; }
+
+/* Filtros de Análisis */
+.filtros-analisis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  align-items: end;
+}
+.filtros-analisis label { display: grid; gap: 4px; font-size: 13px; color: var(--texto-suave); }
+.filtros-analisis input,
+.filtros-analisis select {
+  padding: 9px 10px;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--texto);
+  background: var(--superficie);
+}
+.filtros-botones { display: flex; gap: 8px; }

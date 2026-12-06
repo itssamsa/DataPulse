@@ -81,6 +81,41 @@
       <p class="vacio">Aún no hay actividades para graficar.</p>
     </div>
   } @else {
+    <div class="panel">
+      <h3>Filtros</h3>
+      <form class="filtros-analisis" [formGroup]="filtros" (ngSubmit)="aplicarFiltros()">
+        <label>Fecha de inicio desde
+          <input type="date" formControlName="fecha_inicio">
+        </label>
+        <label>Fecha de inicio hasta
+          <input type="date" formControlName="fecha_fin">
+        </label>
+        <label>Área
+          <select formControlName="area">
+            <option value="">Todas las áreas</option>
+            @for (ar of areas; track ar) {
+              <option [value]="ar">{{ ar }}</option>
+            }
+          </select>
+        </label>
+        <label>Estado
+          <select formControlName="estado">
+            <option value="">Todos los estados</option>
+            <option value="Pendiente">Pendiente</option>
+            <option value="En progreso">En progreso</option>
+            <option value="Completada">Completada</option>
+          </select>
+        </label>
+        <div class="filtros-botones">
+          <button type="submit" class="btn primario">Aplicar</button>
+          <button type="button" class="btn" (click)="limpiarFiltros()">Limpiar</button>
+        </div>
+      </form>
+      @if (errorFiltro()) {
+        <p class="error">{{ errorFiltro() }}</p>
+      }
+    </div>
+
     <div class="graficas">
       <div class="panel">
         <h3>Actividades por estado</h3>
@@ -96,6 +131,40 @@
         </div>
       </div>
     </div>
+
+    <div class="panel">
+      <h3>Tendencias por fecha de inicio</h3>
+      <div class="grafica grafica-ancha">
+        <canvas #canvasTendencia></canvas>
+      </div>
+    </div>
+
+    @if (resultados(); as lista) {
+      <div class="panel">
+        <h3>Resultados del filtro ({{ lista.length }})</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Nombre</th><th>Área</th><th>Estado</th>
+              <th>Fecha inicio</th><th>Fecha fin</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (a of lista; track a.id) {
+              <tr>
+                <td>{{ a.nombre }}</td>
+                <td>{{ a.area }}</td>
+                <td><span [class]="'etiqueta ' + claseEstado(a.estado)">{{ a.estado }}</span></td>
+                <td>{{ a.fecha_inicio }}</td>
+                <td>{{ a.fecha_fin ?? '—' }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="5">Ninguna actividad coincide con los filtros.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
   }
 }
 

@@ -1,130 +1,232 @@
-@switch (vista()) {
+<div class="barra">
+  <h3>Control Interno</h3>
+</div>
 
-  @case ('home') {
-    <div class="cards-row">
+@if (mensaje()) {
+  <div class="toast">{{ mensaje() }}</div>
+}
 
-      <app-kpi-card titulo="Hallazgos abiertos" [valor]="4" icono="🔍" />
-      <app-kpi-card titulo="Procesos" valor="82%" icono="⚙️" />
-      <app-kpi-card titulo="Auditorías en curso" [valor]="3" icono="🛡️" />
-    </div>
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
 
-    <div class="panel">
-      <h3>Registro de Hallazgos</h3>
-      <table>
-        <thead>
-          <tr><th>Hora</th><th>Descripción</th><th>Prioridad</th></tr>
-        </thead>
-        <tbody>
-          @for (r of registro; track r.hora) {
-            <tr><td>{{ r.hora }}</td><td>{{ r.descripcion }}</td><td>{{ r.prioridad }}</td></tr>
-          }
-        </tbody>
-      </table>
-    </div>
+<div class="cards-row">
+  @for (k of kpis(); track k.titulo) {
+    <app-kpi-card [titulo]="k.titulo" [valor]="k.valor" [icono]="k.icono"
+                  [color]="k.color" [detalle]="k.detalle" />
+  }
+</div>
 
+<div class="tabs">
+  <button class="tab" [class.activa]="vista() === 'resumen'" (click)="vista.set('resumen')">Resumen</button>
+  <button class="tab" [class.activa]="vista() === 'auditorias'" (click)="vista.set('auditorias')">Auditorías</button>
+  <button class="tab" [class.activa]="vista() === 'alertas'" (click)="vista.set('alertas')">Alertas</button>
+</div>
+
+@if (vista() === 'resumen') {
+  <div class="panel">
+    <h3>Alertas recientes</h3>
+    <table>
+      <thead>
+        <tr><th>Fecha</th><th>Descripción</th><th>Prioridad</th><th>Estado</th></tr>
+      </thead>
+      <tbody>
+        @for (a of recientes(); track a.id) {
+          <tr>
+            <td>{{ fechaHora(a.fecha_creacion) }}</td>
+            <td>{{ a.titulo }}</td>
+            <td><span [class]="clasePrioridad(a.prioridad)">{{ a.prioridad }}</span></td>
+            <td><span [class]="claseEstadoAlerta(a.estado)">{{ a.estado }}</span></td>
+          </tr>
+        } @empty {
+          <tr><td colspan="4">Aún no hay alertas registradas.</td></tr>
+        }
+      </tbody>
+    </table>
     <div class="acciones">
-      <button (click)="ir('auditorias')">Ver Auditorías</button>
-      <button (click)="ir('hallazgos')">Ver Hallazgos</button>
+      <button class="btn" (click)="vista.set('auditorias')">Ver auditorías</button>
+      <button class="btn" (click)="vista.set('alertas')">Ver alertas</button>
     </div>
-  }
+  </div>
+}
 
-  @case ('auditorias') {
-    <div class="panel">
-      <h3>Auditorías Registradas</h3>
-      <input type="text" class="buscador" placeholder="Buscar auditoría..."
-             [(ngModel)]="busqueda">
-      <table>
-        <thead>
-          <tr><th>ID</th><th>Nombre</th><th>Responsable</th><th>Fecha</th><th>Estado</th></tr>
-        </thead>
-        <tbody>
-          @for (a of auditoriasFiltradas(); track a.id) {
-            <tr>
-              <td>{{ a.id }}</td>
-              <td>{{ a.nombre }}</td>
-              <td>{{ a.responsable }}</td>
-              <td>{{ a.fecha }}</td>
-              <td>{{ a.estado }}</td>
-            </tr>
-          } @empty {
-            <tr><td colspan="5">Sin resultados</td></tr>
-          }
-        </tbody>
-      </table>
-      <div class="acciones">
-        <button class="btn-secundario" (click)="ir('home')">Volver</button>
-        <button (click)="ir('registrar')">Registrar Auditoría</button>
-      </div>
+@if (vista() === 'auditorias') {
+  <div class="filtros">
+    <input type="text" class="buscador" placeholder="🔍 Buscar por nombre o responsable..."
+           [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)">
+    @if (esAdmin()) {
+      <button class="btn primario" (click)="abrirAuditoria()">+ Registrar auditoría</button>
+    }
+  </div>
+
+  <div class="panel">
+    <h3>Auditorías registradas</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Nombre</th><th>Responsable</th><th>Fecha</th><th>Estado</th>
+          @if (esAdmin()) { <th>Acciones</th> }
+        </tr>
+      </thead>
+      <tbody>
+        @for (a of auditoriasFiltradas(); track a.id) {
+          <tr>
+            <td>{{ a.nombre }}</td>
+            <td>{{ a.responsable }}</td>
+            <td>
+              {{ a.fecha }}
+              @if (vencida(a)) { <span class="pill off">Vencida</span> }
+            </td>
+            <td><span [class]="claseAuditoria(a.estado)">{{ a.estado }}</span></td>
+            @if (esAdmin()) {
+              <td>
+                <button class="btn" (click)="abrirAuditoria(a)">Editar</button>
+                <button class="btn peligro" (click)="desactivarAuditoria(a)">Desactivar</button>
+              </td>
+            }
+          </tr>
+        } @empty {
+          <tr><td colspan="5">Aún no hay auditorías registradas.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+@if (vista() === 'alertas') {
+  <div class="filtros">
+    <div class="chips">
+      <button class="chip" [class.activo]="filtroAlerta() === 'todas'" (click)="filtroAlerta.set('todas')">Todas</button>
+      @for (e of estadosAlerta; track e) {
+        <button class="chip" [class.activo]="filtroAlerta() === e" (click)="filtroAlerta.set(e)">{{ e }}</button>
+      }
     </div>
-  }
-
-  @case ('registrar') {
-    <div class="panel">
-      <h3>Registrar Auditoría</h3>
-
-      <div class="campo">
-        <label for="nombre">Nombre:</label>
-        <input id="nombre" type="text" [(ngModel)]="nombre"
-               placeholder="Nombre de la auditoría">
+    @if (esAdmin()) {
+      <div class="grupo-botones">
+        <button class="btn" (click)="generarAlertas()">⚡ Generar alertas automáticas</button>
+        <button class="btn primario" (click)="abrirAlerta()">+ Nueva alerta</button>
       </div>
+    }
+  </div>
 
-      <div class="campo">
-        <label for="responsable">Responsable:</label>
-        <input id="responsable" type="text" [(ngModel)]="responsable"
-               placeholder="Nombre del responsable">
-      </div>
+  <div class="panel">
+    <h3>Alertas</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Fecha</th><th>Alerta</th><th>Prioridad</th><th>Origen</th><th>Estado</th>
+          @if (esAdmin()) { <th>Acciones</th> }
+        </tr>
+      </thead>
+      <tbody>
+        @for (a of alertasFiltradas(); track a.id) {
+          <tr>
+            <td>{{ fechaHora(a.fecha_creacion) }}</td>
+            <td>
+              <strong>{{ a.titulo }}</strong>
+              <div class="detalle">{{ a.descripcion }}</div>
+            </td>
+            <td><span [class]="clasePrioridad(a.prioridad)">{{ a.prioridad }}</span></td>
+            <td>{{ a.origen }}</td>
+            <td>
+              @if (esAdmin()) {
+                <select class="selector-estado" (change)="cambiarEstado(a, $any($event.target).value)">
+                  @for (e of estadosAlerta; track e) {
+                    <option [value]="e" [selected]="a.estado === e">{{ e }}</option>
+                  }
+                </select>
+              } @else {
+                <span [class]="claseEstadoAlerta(a.estado)">{{ a.estado }}</span>
+              }
+            </td>
+            @if (esAdmin()) {
+              <td><button class="btn peligro" (click)="desactivarAlerta(a)">Desactivar</button></td>
+            }
+          </tr>
+        } @empty {
+          <tr><td colspan="6">No hay alertas para mostrar.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
 
-      <div class="campo">
-        <label for="fecha">Fecha:</label>
-        <input id="fecha" type="date" [(ngModel)]="fecha">
-      </div>
+@if (modal() === 'auditoria') {
+  <div class="overlay" (click)="cerrarModal()">
+    <form class="modal" [formGroup]="formAuditoria" (ngSubmit)="guardarAuditoria()"
+          (click)="$event.stopPropagation()">
+      <h3>{{ editandoAuditoria() ? 'Editar auditoría' : 'Registrar auditoría' }}</h3>
 
-      <div class="campo">
-        <label for="estado">Estado:</label>
-        <select id="estado" [(ngModel)]="estado">
-          <option value="">Selecciona...</option>
-          @for (e of estados; track e) {
-            <option [value]="e">{{ e }}</option>
-          }
+      <label>Nombre
+        <input formControlName="nombre">
+        @if (formAuditoria.controls.nombre.touched && formAuditoria.controls.nombre.invalid) {
+          <span class="error-campo">Mínimo 3 caracteres</span>
+        }
+      </label>
+
+      <label>Responsable
+        <input formControlName="responsable" placeholder="Nombre del responsable">
+        @if (formAuditoria.controls.responsable.touched && formAuditoria.controls.responsable.invalid) {
+          <span class="error-campo">Mínimo 2 caracteres</span>
+        }
+      </label>
+
+      <label>Fecha prevista
+        <input type="date" formControlName="fecha">
+      </label>
+
+      <label>Estado
+        <select formControlName="estado">
+          <option value="Pendiente">Pendiente</option>
+          <option value="Activa">Activa</option>
+          <option value="Cerrada">Cerrada</option>
         </select>
-      </div>
+      </label>
 
-      <div class="acciones">
-        <button class="btn-secundario" (click)="ir('auditorias')">Volver</button>
-        <button (click)="guardar()">Guardar</button>
-      </div>
-    </div>
-  }
+      @if (errorForm()) { <p class="error">{{ errorForm() }}</p> }
 
-  @case ('hallazgos') {
-    <div class="panel">
-      <h3>Hallazgos Abiertos</h3>
-      <table>
-        <thead>
-          <tr><th>ID</th><th>Hallazgo</th><th>Responsable</th><th>Estado</th></tr>
-        </thead>
-        <tbody>
-          @for (h of hallazgos; track h.id) {
-            <tr>
-              <td>{{ h.id }}</td>
-              <td>{{ h.hallazgo }}</td>
-              <td>{{ h.responsable }}</td>
-              <td>{{ h.estado }}</td>
-            </tr>
-          }
-        </tbody>
-      </table>
-      <div class="acciones">
-        <button class="btn-secundario" (click)="ir('home')">Volver</button>
+      <div class="botones">
+        <button type="button" class="btn" (click)="cerrarModal()">Cancelar</button>
+        <button type="submit" class="btn primario" [disabled]="formAuditoria.invalid">Guardar</button>
       </div>
-    </div>
-  }
+    </form>
+  </div>
+}
 
-  @case ('error') {
-    <div class="error-box">
-      <h2>⚠️ Error</h2>
-      <p>Debes completar todos los campos.</p>
-      <button (click)="ir('registrar')">Volver</button>
-    </div>
-  }
+@if (modal() === 'alerta') {
+  <div class="overlay" (click)="cerrarModal()">
+    <form class="modal" [formGroup]="formAlerta" (ngSubmit)="guardarAlerta()"
+          (click)="$event.stopPropagation()">
+      <h3>Nueva alerta</h3>
+
+      <label>Título
+        <input formControlName="titulo">
+        @if (formAlerta.controls.titulo.touched && formAlerta.controls.titulo.invalid) {
+          <span class="error-campo">Mínimo 3 caracteres</span>
+        }
+      </label>
+
+      <label>Descripción
+        <textarea formControlName="descripcion" rows="3"></textarea>
+        @if (formAlerta.controls.descripcion.touched && formAlerta.controls.descripcion.invalid) {
+          <span class="error-campo">Mínimo 3 caracteres</span>
+        }
+      </label>
+
+      <label>Prioridad
+        <select formControlName="prioridad">
+          <option value="Alta">Alta</option>
+          <option value="Media">Media</option>
+          <option value="Baja">Baja</option>
+        </select>
+      </label>
+
+      @if (errorForm()) { <p class="error">{{ errorForm() }}</p> }
+
+      <div class="botones">
+        <button type="button" class="btn" (click)="cerrarModal()">Cancelar</button>
+        <button type="submit" class="btn primario" [disabled]="formAlerta.invalid">Guardar</button>
+      </div>
+    </form>
+  </div>
 }

@@ -2,19 +2,26 @@
   <h3>Indicadores</h3>
   <button class="btn primario" (click)="abrirForm()">+ Registrar usuario</button>
 </div>
-<br>
-@if (mensaje()) { 
+
+@if (mensaje()) {
   <div class="toast">{{ mensaje() }}</div>
 }
 
 <div class="cards-row">
   @for (k of kpis(); track k.titulo) {
-    <app-kpi-card [titulo]="k.titulo" [valor]="k.valor" />
+    <app-kpi-card [titulo]="k.titulo" [valor]="k.valor" [icono]="k.icono"
+                  [color]="k.color" [detalle]="k.detalle" />
   }
 </div>
 
 <input type="text" class="buscador" placeholder="🔍 Buscar por cédula, nombre, correo o rol..."
        [(ngModel)]="busqueda">
+
+<div class="chips">
+  <button class="chip" [class.activo]="filtroEstado() === 'todos'" (click)="filtroEstado.set('todos')">Todos</button>
+  <button class="chip" [class.activo]="filtroEstado() === 'activos'" (click)="filtroEstado.set('activos')">Activos</button>
+  <button class="chip" [class.activo]="filtroEstado() === 'inactivos'" (click)="filtroEstado.set('inactivos')">Inactivos</button>
+</div>
 
 <div class="panel">
   @if (error()) {
@@ -34,14 +41,20 @@
         @for (u of filtrados(); track u.cedula) {
           <tr>
             <td>{{ u.cedula }}</td>
-            <td>{{ u.nombre }}</td>
-            <td>{{ u.correo }}</td>
-            <td>{{ u.rol }}</td>
-            <td [class.estado-activo]="u.estado" [class.estado-inactivo]="!u.estado">
-              {{ u.estado ? 'Activo' : 'Inactivo' }}
-            </td>
             <td>
-              <button class="btn" (click)="abrirForm(u)">Editar</button>@if (u.estado) {<button class="btn peligro" (click)="desactivar(u)">Desactivar</button>}
+              <div class="persona">
+                <span class="avatar-fila">{{ iniciales(u.nombre) }}</span>
+                <span>{{ u.nombre }}</span>
+              </div>
+            </td>
+            <td>{{ u.correo }}</td>
+            <td><span [class]="'rol ' + claseRol(u.rol)">{{ u.rol }}</span></td>
+            <td><span [class]="'pill ' + (u.estado ? 'on' : 'off')">{{ u.estado ? 'Activo' : 'Inactivo' }}</span></td>
+            <td>
+              <button class="btn" (click)="abrirForm(u)">Editar</button>
+              @if (u.estado) {
+                <button class="btn peligro" (click)="desactivar(u)">Desactivar</button>
+              }
             </td>
           </tr>
         } @empty {
@@ -52,18 +65,33 @@
   </table>
 </div>
 
-<div class="panel">
-  <h3>Información del personal</h3>
-  <p><strong>Horas trabajadas:</strong> 320 h</p>
-  <p><strong>Ausencias:</strong> 5</p>
-  <p><strong>Desempeño promedio:</strong> ★★★★☆ Nivel alto</p>
-</div>
+<div class="dos-paneles">
+  <div class="panel">
+    <h3>Personal activo por rol</h3>
+    @for (r of porRol(); track r.rol) {
+      <div class="fila-rol">
+        <div class="fila-rol-texto">
+          <span [class]="'rol ' + r.clase">{{ r.rol }}</span>
+          <span>{{ r.cantidad }} ({{ r.porcentaje }}%)</span>
+        </div>
+        <div class="barra-rol">
+          <div [class]="'relleno-rol ' + r.clase" [style.width.%]="r.porcentaje"></div>
+        </div>
+      </div>
+    }
+  </div>
 
-<div class="panel">
-  <h3>Documentos laborales</h3>
-  @for (d of documentos; track d) {
-    <p>{{ d }}</p>
-  }
+  <div class="panel">
+    <h3>Actividades registradas por usuario</h3>
+    @for (x of actividadesPorUsuario(); track x.nombre) {
+      <div class="fila-act">
+        <span>{{ x.nombre }}</span>
+        <strong>{{ x.cantidad }}</strong>
+      </div>
+    } @empty {
+      <p class="vacio">Aún no hay actividades registradas.</p>
+    }
+  </div>
 </div>
 
 @if (mostrarForm()) {
@@ -101,11 +129,12 @@
           <option value="Usuario general">Usuario general</option>
         </select>
       </label>
+
       @if (editando()) {
         <label>
           <span><input type="checkbox" formControlName="estado"> Usuario activo</span>
         </label>
-}
+      }
 
       @if (errorForm()) {
         <p class="error">{{ errorForm() }}</p>

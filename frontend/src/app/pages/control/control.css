@@ -1,49 +1,49 @@
-.subpage { display: none; }
-.subpage.active { display: block; }
+.barra { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.barra h3 { margin: 0; }
+.error { color: #b42318; }
+.detalle { font-size: 12px; color: var(--texto-suave); margin-top: 2px; }
 
-.error-box {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  border-radius: var(--radio);
-  padding: 30px;
-  text-align: center;
-  max-width: 400px;
-  margin: 40px auto;
+.tabs { display: flex; gap: 8px; margin: 8px 0 24px; border-bottom: 1px solid var(--borde); }
+.tab {
+  background: transparent; color: var(--texto-suave);
+  border-radius: 8px 8px 0 0; border-bottom: 3px solid transparent;
+  padding: 10px 22px; margin-bottom: -1px;
 }
-.error-box h2 { color: var(--peligro); }
+.tab:hover { background: var(--primario-suave); color: var(--primario); }
+.tab.activa { color: var(--primario); border-bottom-color: var(--primario); font-weight: 600; }
 
-.campo { margin-bottom: 14px; }
-.campo label { display: block; font-size: 13px; margin-bottom: 4px; }
-.campo input,
-.campo select {
-  width: 100%;
-  padding: 10px;
-  border: 1px solid var(--borde);
-  border-radius: 8px;
-  font-size: 14px;
-  background: var(--superficie);
-}
-.campo input:focus,
-.campo select:focus {
-  outline: none;
-  border-color: var(--primario);
-  box-shadow: 0 0 0 3px var(--primario-suave);
-}
-
-.btn-secundario {
-  background: var(--superficie);
-  color: var(--texto);
-  border: 1px solid var(--borde);
-  margin-right: 8px;
-}
-.btn-secundario:hover { background: var(--fondo); }
-
+.filtros { display: flex; gap: 12px; margin-bottom: 20px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.filtros .buscador { margin-bottom: 0; flex: 1; min-width: 240px; }
+.grupo-botones { display: flex; gap: 8px; }
 .acciones { margin-top: 20px; display: flex; gap: 8px; }
 
-.pill { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { background: var(--superficie); color: var(--texto-suave); border: 1px solid var(--borde); padding: 6px 16px; border-radius: 999px; }
+.chip:hover { background: var(--primario-suave); }
+.chip.activo { background: var(--primario); color: #fff; border-color: var(--primario); }
+
+.btn { padding: 8px 14px; border: 1px solid var(--borde); background: #fff; color: var(--texto); border-radius: 8px; cursor: pointer; }
+.btn:hover { background: var(--fondo); }
+.btn.primario { background: var(--primario); border-color: var(--primario); color: #fff; }
+.btn.primario:hover { background: var(--primario-oscuro); }
+.btn.peligro { color: #b42318; border-color: #fda29b; margin-left: 6px; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.pill { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; margin-left: 4px; }
+.pill:first-child { margin-left: 0; }
 .pill.on { background: #d1fadf; color: #027a48; }
 .pill.off { background: #fee4e2; color: #b42318; }
 .pill.warn { background: #fef3c7; color: #92400e; }
 .pill.info { background: #dbeafe; color: #1e40af; }
 
-.panel h3 { padding-bottom: 10px; border-bottom: 1px solid var(--borde); }
+.selector-estado { padding: 6px 8px; border: 1px solid var(--borde); border-radius: 8px; background: var(--superficie); font-size: 13px; }
+
+.toast { background: #101828; color: #fff; padding: 10px 14px; border-radius: 8px; width: fit-content; margin-bottom: 16px; }
+
+.overlay { position: fixed; inset: 0; background: rgba(16,24,40,.5); display: grid; place-items: center; z-index: 50; }
+.modal { background: #fff; padding: 24px; border-radius: 12px; width: min(460px, 92vw); max-height: 90vh; overflow-y: auto; display: grid; gap: 12px; }
+.modal h3 { margin: 0; }
+.modal label { display: grid; gap: 4px; font-size: 14px; }
+.modal input, .modal select, .modal textarea { padding: 9px 10px; border: 1px solid var(--borde); border-radius: 8px; font-family: inherit; font-size: 14px; }
+.botones { display: flex; justify-content: flex-end; gap: 8px; }
+.error-campo { color: #b42318; font-size: 12px; }

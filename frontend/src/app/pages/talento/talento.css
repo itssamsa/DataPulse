@@ -38,3 +38,17 @@
 .pill { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
 .pill.on { background: #d1fadf; color: #027a48; }
 .pill.off { background: #fee4e2; color: #b42318; }
+
+.dos-paneles { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
+.vacio { color: var(--texto-suave); margin: 0; }
+
+.fila-rol { margin-bottom: 16px; }
+.fila-rol-texto { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 14px; }
+.barra-rol { height: 10px; background: var(--fondo); border-radius: 999px; overflow: hidden; }
+.relleno-rol { height: 100%; border-radius: 999px; transition: width .4s; }
+.relleno-rol.admin { background: #7c3aed; }
+.relleno-rol.analista { background: #3b82f6; }
+.relleno-rol.general { background: #9ca3af; }
+
+.fila-act { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--borde); font-size: 14px; }
+.fila-act:last-child { border-bottom: none; }

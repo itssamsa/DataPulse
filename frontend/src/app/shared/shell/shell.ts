@@ -11,18 +11,28 @@ export class Shell {
   private auth = inject(Auth);
   private router = inject(Router);
 
+  usuario = this.auth.usuario;
+
+  iniciales = computed(() => {
+    const nombre = this.usuario()?.nombre ?? '';
+    return nombre
+      .split(' ')
+      .filter(p => p)
+      .slice(0, 2)
+      .map(p => p[0].toUpperCase())
+      .join('');
+  });
+
   private todoElMenu = [
-    { ruta: '/dashboard', texto: 'Dashboard' },
-    { ruta: '/talento', texto: 'Talento Humano', roles: ['Administrador'] },
-    { ruta: '/control', texto: 'Control Interno' },
-    { ruta: '/gestion', texto: 'Gestión Documental' },
-    { ruta: '/actividades', texto: 'Actividades' },
+    { ruta: '/dashboard', texto: 'Dashboard', icono: '🏠' },
     { ruta: '/actividades', texto: 'Actividades', icono: '✅' },
-    { ruta: '/analisis', texto: 'Análisis', icono: '📈' },
+    { ruta: '/talento', texto: 'Talento Humano', icono: '👥', roles: ['Administrador'] },
+    { ruta: '/control', texto: 'Control Interno', icono: '🛡️' },
+    { ruta: '/gestion', texto: 'Gestión Documental', icono: '📁' },
   ];
 
   menu = computed(() => {
-    const rol = this.auth.usuario()?.rol;
+    const rol = this.usuario()?.rol;
     return this.todoElMenu.filter(
       item => !item.roles || (rol && item.roles.includes(rol))
     );

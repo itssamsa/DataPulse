@@ -3,7 +3,7 @@ import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angu
 import { Chart, registerables } from 'chart.js';
 import { Auth } from '../../core/auth';
 import { ActividadesService, ActividadItem } from '../../core/actividades.service';
-import { AnalisisService, DistribucionAnalisis, ResumenAnalisis } from '../../core/analisis.service';
+import { AnalisisService, DistribucionAnalisis, PuntoTendencia, ResumenAnalisis } from '../../core/analisis.service';
 import { KpiCard } from '../../shared/kpi-card/kpi-card';
 
 Chart.register(...registerables);
@@ -25,11 +25,24 @@ export class Actividades implements OnInit, OnDestroy {
   vista = signal<'listado' | 'analisis'>('listado');
   resumen = signal<ResumenAnalisis | null>(null);
   distribucion = signal<DistribucionAnalisis | null>(null);
+  tendencias = signal<PuntoTendencia[]>([]);
+
+  // Filtros de Análisis. resultados === null significa "sin filtros aplicados"
+  filtros = this.fb.nonNullable.group({
+    fecha_inicio: [''],
+    fecha_fin: [''],
+    area: [''],
+    estado: [''],
+  });
+  resultados = signal<ActividadItem[] | null>(null);
+  errorFiltro = signal('');
 
   canvasEstado = viewChild<ElementRef<HTMLCanvasElement>>('canvasEstado');
   canvasArea = viewChild<ElementRef<HTMLCanvasElement>>('canvasArea');
+  canvasTendencia = viewChild<ElementRef<HTMLCanvasElement>>('canvasTendencia');
   private graficaEstado?: Chart;
   private graficaArea?: Chart;
+  private graficaTendencia?: Chart;
 
   private coloresEstado: Record<string, string> = {
     'Pendiente': '#f59e0b',
@@ -66,6 +79,38 @@ export class Actividades implements OnInit, OnDestroy {
     ];
   });
 
+  // Datos de las gráficas: del backend si no hay filtros, o calculados de los resultados filtrados
+  datosGraficas = computed<DistribucionAnalisis | null>(() => {
+    const r = this.resultados();
+    if (r === null) return this.distribucion();
+
+    const por_estado: Record<string, number> = {};
+    const por_area: Record<string, number> = {};
+    for (const a of r) {
+      por_estado[a.estado] = (por_estado[a.estado] ?? 0) + 1;
+      por_area[a.area] = (por_area[a.area] ?? 0) + 1;
+    }
+    return { actividades_por_estado: por_estado, actividades_por_area: por_area };
+  });
+
+  puntosTendencia = computed<PuntoTendencia[]>(() => {
+    const r = this.resultados();
+    if (r === null) return this.tendencias();
+
+    const mapa = new Map<string, PuntoTendencia>();
+    for (const a of r) {
+      const p = mapa.get(a.fecha_inicio) ?? {
+        fecha: a.fecha_inicio, creadas: 0, pendientes: 0, en_progreso: 0, completadas: 0,
+      };
+      p.creadas++;
+      if (a.estado === 'Pendiente') p.pendientes++;
+      else if (a.estado === 'En progreso') p.en_progreso++;
+      else if (a.estado === 'Completada') p.completadas++;
+      mapa.set(a.fecha_inicio, p);
+    }
+    return [...mapa.values()];
+  });
+
   form = this.fb.nonNullable.group({
     nombre: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100)]],
     descripcion: ['', Validators.maxLength(500)],
@@ -87,7 +132,7 @@ export class Actividades implements OnInit, OnDestroy {
   constructor() {
     effect(() => {
       const canvas = this.canvasEstado();
-      const datos = this.distribucion();
+      const datos = this.datosGraficas();
       if (!canvas || !datos) return;
 
       const etiquetas = Object.keys(datos.actividades_por_estado);
@@ -112,7 +157,7 @@ export class Actividades implements OnInit, OnDestroy {
 
     effect(() => {
       const canvas = this.canvasArea();
-      const datos = this.distribucion();
+      const datos = this.datosGraficas();
       if (!canvas || !datos) return;
 
       this.graficaArea?.destroy();
@@ -135,6 +180,32 @@ export class Actividades implements OnInit, OnDestroy {
         },
       });
     });
+
+    effect(() => {
+      const canvas = this.canvasTendencia();
+      const puntos = [...this.puntosTendencia()].sort((a, b) => a.fecha.localeCompare(b.fecha));
+      if (!canvas) return;
+
+      this.graficaTendencia?.destroy();
+      this.graficaTendencia = new Chart(canvas.nativeElement, {
+        type: 'line',
+        data: {
+          labels: puntos.map(p => p.fecha),
+          datasets: [
+            { label: 'Creadas', data: puntos.map(p => p.creadas), borderColor: '#4f46e5', backgroundColor: '#4f46e5', tension: 0.3 },
+            { label: 'Pendientes', data: puntos.map(p => p.pendientes), borderColor: '#f59e0b', backgroundColor: '#f59e0b', tension: 0.3 },
+            { label: 'En progreso', data: puntos.map(p => p.en_progreso), borderColor: '#0ea5e9', backgroundColor: '#0ea5e9', tension: 0.3 },
+            { label: 'Completadas', data: puntos.map(p => p.completadas), borderColor: '#16a34a', backgroundColor: '#16a34a', tension: 0.3 },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom' } },
+          scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+        },
+      });
+    });
   }
 
   ngOnInit() {
@@ -144,6 +215,7 @@ export class Actividades implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.graficaEstado?.destroy();
     this.graficaArea?.destroy();
+    this.graficaTendencia?.destroy();
   }
 
   cargar() {
@@ -154,6 +226,7 @@ export class Actividades implements OnInit, OnDestroy {
         this.actividades.set(lista);
         this.cargando.set(false);
         this.cargarResumen();
+        if (this.resultados() !== null) this.aplicarFiltros();
       },
       error: e => {
         this.cargando.set(false);
@@ -169,6 +242,27 @@ export class Actividades implements OnInit, OnDestroy {
     this.analisisSvc.distribucion().subscribe({
       next: d => this.distribucion.set(d),
     });
+    this.analisisSvc.tendencias().subscribe({
+      next: t => this.tendencias.set(t.tendencias),
+    });
+  }
+
+  aplicarFiltros() {
+    this.errorFiltro.set('');
+    const v = this.filtros.getRawValue();
+    this.analisisSvc.filtrar(v).subscribe({
+      next: r => this.resultados.set(r.actividades as ActividadItem[]),
+      error: e => {
+        const detalle = e.error?.detail;
+        this.errorFiltro.set(typeof detalle === 'string' ? detalle : 'No se pudo aplicar el filtro.');
+      },
+    });
+  }
+
+  limpiarFiltros() {
+    this.filtros.reset({ fecha_inicio: '', fecha_fin: '', area: '', estado: '' });
+    this.errorFiltro.set('');
+    this.resultados.set(null);
   }
 
   abrirForm(a?: ActividadItem) {

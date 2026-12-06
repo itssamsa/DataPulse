@@ -1,6 +1,13 @@
 <div class="barra">
   <h3>Actividades</h3>
+  @if (puedeEditar()) {
+    <button class="btn primario" (click)="abrirForm()">+ Registrar actividad</button>
+  }
 </div>
+
+@if (mensaje()) {
+  <div class="toast">{{ mensaje() }}</div>
+}
 
 <div class="filtros">
   <input type="text" class="buscador" placeholder="🔍 Buscar por nombre o área..."
@@ -23,25 +30,88 @@
       <tr>
         <th>Nombre</th><th>Área</th><th>Estado</th>
         <th>Fecha inicio</th><th>Fecha fin</th><th>Registrada por</th>
+        @if (puedeEditar()) { <th>Acciones</th> }
       </tr>
     </thead>
     <tbody>
       @if (cargando()) {
-        <tr><td colspan="6">Cargando...</td></tr>
+        <tr><td colspan="7">Cargando...</td></tr>
       } @else {
         @for (a of filtradas(); track a.id) {
           <tr>
             <td>{{ a.nombre }}</td>
             <td>{{ a.area }}</td>
-            <td><span class="etiqueta" [class]="'etiqueta ' + claseEstado(a.estado)">{{ a.estado }}</span></td>
+            <td><span [class]="'etiqueta ' + claseEstado(a.estado)">{{ a.estado }}</span></td>
             <td>{{ a.fecha_inicio }}</td>
             <td>{{ a.fecha_fin ?? '—' }}</td>
             <td>{{ a.creado_por }}</td>
+            @if (puedeEditar()) {
+              <td>
+                <button class="btn" (click)="abrirForm(a)">Editar</button>
+                @if (esAdmin()) {
+                  <button class="btn peligro" (click)="desactivar(a)">Desactivar</button>
+                }
+              </td>
+            }
           </tr>
         } @empty {
-          <tr><td colspan="6">Aún no hay actividades registradas.</td></tr>
+          <tr><td colspan="7">Aún no hay actividades registradas.</td></tr>
         }
       }
     </tbody>
   </table>
 </div>
+
+@if (mostrarForm()) {
+  <div class="overlay" (click)="cerrarForm()">
+    <form class="modal" [formGroup]="form" (ngSubmit)="guardar()"
+          (click)="$event.stopPropagation()">
+      <h3>{{ editando() ? 'Editar actividad' : 'Registrar actividad' }}</h3>
+
+      <label>Nombre
+        <input formControlName="nombre">
+        @if (form.controls.nombre.touched && form.controls.nombre.invalid) {
+          <span class="error-campo">Mínimo 3 caracteres</span>
+        }
+      </label>
+
+      <label>Descripción (opcional)
+        <textarea formControlName="descripcion" rows="3"></textarea>
+      </label>
+
+      <label>Área
+        <select formControlName="area">
+          <option value="" disabled>Selecciona un área</option>
+          @for (ar of areas; track ar) {
+            <option [value]="ar">{{ ar }}</option>
+          }
+        </select>
+      </label>
+
+      <label>Estado
+        <select formControlName="estado">
+          <option value="Pendiente">Pendiente</option>
+          <option value="En progreso">En progreso</option>
+          <option value="Completada">Completada</option>
+        </select>
+      </label>
+
+      <label>Fecha de inicio
+        <input type="date" formControlName="fecha_inicio">
+      </label>
+
+      <label>Fecha de fin (opcional)
+        <input type="date" formControlName="fecha_fin">
+      </label>
+
+      @if (errorForm()) {
+        <p class="error">{{ errorForm() }}</p>
+      }
+
+      <div class="botones">
+        <button type="button" class="btn" (click)="cerrarForm()">Cancelar</button>
+        <button type="submit" class="btn primario" [disabled]="form.invalid">Guardar</button>
+      </div>
+    </form>
+  </div>
+}

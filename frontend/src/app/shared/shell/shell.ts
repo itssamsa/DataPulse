@@ -29,6 +29,7 @@ export class Shell {
     { ruta: '/talento', texto: 'Talento Humano', icono: '👥', roles: ['Administrador'] },
     { ruta: '/control', texto: 'Control Interno', icono: '🛡️' },
     { ruta: '/gestion', texto: 'Gestión Documental', icono: '📁' },
+    { ruta: '/reportes', texto: 'Reportes', icono: '📑' },
   ];
 
   menu = computed(() => {

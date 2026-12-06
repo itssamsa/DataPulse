@@ -1,0 +1,71 @@
+<div class="barra">
+  <h3>Reportes</h3>
+</div>
+
+@if (mensaje()) {
+  <div class="toast">🔔 {{ mensaje() }}</div>
+}
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (puedeGenerar()) {
+  <div class="generadores">
+    <div class="gen-card">
+      <div class="gen-icono excel">📊</div>
+      <div>
+        <h4>Reporte de usuarios · Excel</h4>
+        <p>Lista de usuarios activos de la empresa en una hoja de cálculo.</p>
+      </div>
+      <button class="btn primario" [disabled]="generando() !== null" (click)="generar('excel')">
+        {{ generando() === 'excel' ? 'Generando...' : 'Generar Excel' }}
+      </button>
+    </div>
+
+    <div class="gen-card">
+      <div class="gen-icono pdf">📄</div>
+      <div>
+        <h4>Reporte de usuarios · PDF</h4>
+        <p>El mismo listado en un documento PDF listo para compartir.</p>
+      </div>
+      <button class="btn primario" [disabled]="generando() !== null" (click)="generar('pdf')">
+        {{ generando() === 'pdf' ? 'Generando...' : 'Generar PDF' }}
+      </button>
+    </div>
+  </div>
+} @else {
+  <p class="aviso">Tu rol solo permite consultar y descargar el historial de reportes.</p>
+}
+
+<div class="panel">
+  <h3>Historial de reportes</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Fecha</th><th>Generado por</th><th>Formato</th><th>Archivo</th><th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (r of historial(); track r.id) {
+        <tr>
+          <td>{{ fechaHora(r.fecha_generacion) }}</td>
+          <td>{{ r.usuario_nombre }}</td>
+          <td>
+            <span [class]="r.formato === 'excel' ? 'pill on' : 'pill off'">
+              {{ r.formato === 'excel' ? 'Excel' : 'PDF' }}
+            </span>
+          </td>
+          <td class="archivo">reporte_usuarios.{{ extension(r.formato) }}</td>
+          <td>
+            <button class="btn" [disabled]="descargando() === r.id" (click)="descargar(r)">
+              {{ descargando() === r.id ? 'Descargando...' : '⬇ Descargar' }}
+            </button>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="5">Aún no se han generado reportes.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>

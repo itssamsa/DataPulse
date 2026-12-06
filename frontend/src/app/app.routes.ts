@@ -9,6 +9,7 @@ import { Control } from './pages/control/control';
 import { roleGuard } from './core/role-guard';
 import { Actividades } from './pages/actividades/actividades';
 import { Analisis } from './pages/analisis/analisis';
+import { Reportes } from './pages/reportes/reportes';
 
 export const routes: Routes = [
   { path: 'login', component: Login },
@@ -25,6 +26,7 @@ export const routes: Routes = [
       { path: 'talento', component: Talento, canActivate: [roleGuard(['Administrador'])] },
       { path: 'actividades', component: Actividades },
       { path: 'analisis', component: Analisis },
+      { path: 'reportes', component: Reportes },
     ],
   },
   { path: '**', redirectTo: '' },

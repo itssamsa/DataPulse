@@ -9,58 +9,95 @@
   <div class="toast">{{ mensaje() }}</div>
 }
 
-<div class="filtros">
-  <input type="text" class="buscador" placeholder="🔍 Buscar por nombre o área..."
-         [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)">
-  <select class="selector" [ngModel]="filtroEstado()" (ngModelChange)="filtroEstado.set($event)">
-    <option value="">Todos los estados</option>
-    <option value="Pendiente">Pendiente</option>
-    <option value="En progreso">En progreso</option>
-    <option value="Completada">Completada</option>
-  </select>
-</div>
-
-<div class="panel">
-  @if (error()) {
-    <p class="error">{{ error() }}</p>
+<div class="cards-row">
+  @for (k of kpis(); track k.titulo) {
+    <app-kpi-card [titulo]="k.titulo" [valor]="k.valor" [icono]="k.icono" [color]="k.color" />
   }
-
-  <table>
-    <thead>
-      <tr>
-        <th>Nombre</th><th>Área</th><th>Estado</th>
-        <th>Fecha inicio</th><th>Fecha fin</th><th>Registrada por</th>
-        @if (puedeEditar()) { <th>Acciones</th> }
-      </tr>
-    </thead>
-    <tbody>
-      @if (cargando()) {
-        <tr><td colspan="7">Cargando...</td></tr>
-      } @else {
-        @for (a of filtradas(); track a.id) {
-          <tr>
-            <td>{{ a.nombre }}</td>
-            <td>{{ a.area }}</td>
-            <td><span [class]="'etiqueta ' + claseEstado(a.estado)">{{ a.estado }}</span></td>
-            <td>{{ a.fecha_inicio }}</td>
-            <td>{{ a.fecha_fin ?? '—' }}</td>
-            <td>{{ a.creado_por }}</td>
-            @if (puedeEditar()) {
-              <td>
-                <button class="btn" (click)="abrirForm(a)">Editar</button>
-                @if (esAdmin()) {
-                  <button class="btn peligro" (click)="desactivar(a)">Desactivar</button>
-                }
-              </td>
-            }
-          </tr>
-        } @empty {
-          <tr><td colspan="7">Aún no hay actividades registradas.</td></tr>
-        }
-      }
-    </tbody>
-  </table>
 </div>
+
+<div class="tabs">
+  <button class="tab" [class.activa]="vista() === 'listado'" (click)="vista.set('listado')">Listado</button>
+  <button class="tab" [class.activa]="vista() === 'analisis'" (click)="vista.set('analisis')">Análisis</button>
+</div>
+
+@if (vista() === 'listado') {
+  <div class="filtros">
+    <input type="text" class="buscador" placeholder="🔍 Buscar por nombre o área..."
+           [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)">
+    <select class="selector" [ngModel]="filtroEstado()" (ngModelChange)="filtroEstado.set($event)">
+      <option value="">Todos los estados</option>
+      <option value="Pendiente">Pendiente</option>
+      <option value="En progreso">En progreso</option>
+      <option value="Completada">Completada</option>
+    </select>
+  </div>
+
+  <div class="panel">
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+
+    <table>
+      <thead>
+        <tr>
+          <th>Nombre</th><th>Área</th><th>Estado</th>
+          <th>Fecha inicio</th><th>Fecha fin</th><th>Registrada por</th>
+          @if (puedeEditar()) { <th>Acciones</th> }
+        </tr>
+      </thead>
+      <tbody>
+        @if (cargando()) {
+          <tr><td colspan="7">Cargando...</td></tr>
+        } @else {
+          @for (a of filtradas(); track a.id) {
+            <tr>
+              <td>{{ a.nombre }}</td>
+              <td>{{ a.area }}</td>
+              <td><span [class]="'etiqueta ' + claseEstado(a.estado)">{{ a.estado }}</span></td>
+              <td>{{ a.fecha_inicio }}</td>
+              <td>{{ a.fecha_fin ?? '—' }}</td>
+              <td>{{ a.creado_por }}</td>
+              @if (puedeEditar()) {
+                <td>
+                  <button class="btn" (click)="abrirForm(a)">Editar</button>
+                  @if (esAdmin()) {
+                    <button class="btn peligro" (click)="desactivar(a)">Desactivar</button>
+                  }
+                </td>
+              }
+            </tr>
+          } @empty {
+            <tr><td colspan="7">Aún no hay actividades registradas.</td></tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+@if (vista() === 'analisis') {
+  @if ((resumen()?.total_actividades ?? 0) === 0) {
+    <div class="panel">
+      <p class="vacio">Aún no hay actividades para graficar.</p>
+    </div>
+  } @else {
+    <div class="graficas">
+      <div class="panel">
+        <h3>Actividades por estado</h3>
+        <div class="grafica">
+          <canvas #canvasEstado></canvas>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Actividades por área</h3>
+        <div class="grafica">
+          <canvas #canvasArea></canvas>
+        </div>
+      </div>
+    </div>
+  }
+}
 
 @if (mostrarForm()) {
   <div class="overlay" (click)="cerrarForm()">

@@ -17,7 +17,8 @@ export class Shell {
     { ruta: '/control', texto: 'Control Interno' },
     { ruta: '/gestion', texto: 'Gestión Documental' },
     { ruta: '/actividades', texto: 'Actividades' },
-{ ruta: '/actividades', texto: 'Actividades', icono: '✅' },
+    { ruta: '/actividades', texto: 'Actividades', icono: '✅' },
+    { ruta: '/analisis', texto: 'Análisis', icono: '📈' },
   ];
 
   menu = computed(() => {

@@ -1,3 +1,17 @@
+.barra { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.barra h3 { margin: 0; }
+
+.filtros { display: flex; gap: 12px; margin-bottom: 20px; }
+.filtros .buscador { margin-bottom: 0; flex: 1; }
+.selector { padding: 10px 12px; border: 1px solid var(--borde); border-radius: 10px; background: var(--superficie); font-size: 14px; }
+
+.error { color: #b42318; }
+
+.etiqueta { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.etiqueta.pendiente { background: #fef3c7; color: #92400e; }
+.etiqueta.progreso { background: #dbeafe; color: #1e40af; }
+.etiqueta.completada { background: #d1fadf; color: #027a48; }
+
 .btn { padding: 8px 14px; border: 1px solid var(--borde); background: #fff; color: var(--texto); border-radius: 8px; cursor: pointer; }
 .btn:hover { background: var(--fondo); }
 .btn.primario { background: var(--primario); border-color: var(--primario); color: #fff; }

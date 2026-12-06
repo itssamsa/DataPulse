@@ -3,7 +3,9 @@
     <h2>DataPulse Gestión</h2>
     <p class="subtitulo">Sistema de gestión empresarial</p>
 
-    <input type="text" placeholder="Usuario" [(ngModel)]="usuario"
+    <input type="text" placeholder="ID de la empresa" [(ngModel)]="empresaId"
+           (keydown.enter)="iniciarSesion()">
+    <input type="email" placeholder="Correo" [(ngModel)]="correo"
            (keydown.enter)="iniciarSesion()">
     <input type="password" placeholder="Contraseña" [(ngModel)]="contrasena"
            (keydown.enter)="iniciarSesion()">
@@ -12,6 +14,8 @@
       <p class="mensaje-error">{{ error() }}</p>
     }
 
-    <button (click)="iniciarSesion()">Ingresar</button>
+    <button (click)="iniciarSesion()" [disabled]="cargando()">
+      {{ cargando() ? 'Ingresando...' : 'Ingresar' }}
+    </button>
   </div>
 </div>

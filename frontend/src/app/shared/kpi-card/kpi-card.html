@@ -1,4 +1,10 @@
-<div class="kpi-card">
-  <p>{{ titulo() }}</p>
-  <span>{{ valor() }}</span>
+<div class="kpi-card" [style.--color]="color()">
+  <div class="kpi-icono">{{ icono() }}</div>
+  <div class="kpi-texto">
+    <p>{{ titulo() }}</p>
+    <span class="kpi-valor">{{ valor() }}</span>
+    @if (detalle()) {
+      <small>{{ detalle() }}</small>
+    }
+  </div>
 </div>

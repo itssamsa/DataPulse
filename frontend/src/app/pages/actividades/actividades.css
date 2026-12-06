@@ -1,0 +1,61 @@
+.barra { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.barra h3 { margin: 0; }
+
+/* Pestañas Listado / Análisis */
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 24px;
+  border-bottom: 1px solid var(--borde);
+}
+.tab {
+  background: transparent;
+  color: var(--texto-suave);
+  border-radius: 8px 8px 0 0;
+  border-bottom: 3px solid transparent;
+  padding: 10px 22px;
+  margin-bottom: -1px;
+}
+.tab:hover { background: var(--primario-suave); color: var(--primario); }
+.tab.activa { color: var(--primario); border-bottom-color: var(--primario); font-weight: 600; }
+
+/* Filtros */
+.filtros { display: flex; gap: 12px; margin-bottom: 20px; }
+.filtros .buscador { margin-bottom: 0; flex: 1; }
+.selector {
+  padding: 10px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: var(--superficie);
+  font-size: 14px;
+}
+
+.error { color: #b42318; }
+.vacio { color: var(--texto-suave); margin: 0; }
+
+/* Etiquetas de estado */
+.etiqueta { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.etiqueta.pendiente { background: #fef3c7; color: #92400e; }
+.etiqueta.progreso { background: #dbeafe; color: #1e40af; }
+.etiqueta.completada { background: #d1fadf; color: #027a48; }
+
+/* Botones */
+.btn { padding: 8px 14px; border: 1px solid var(--borde); background: #fff; color: var(--texto); border-radius: 8px; cursor: pointer; }
+.btn:hover { background: var(--fondo); }
+.btn.primario { background: var(--primario); border-color: var(--primario); color: #fff; }
+.btn.primario:hover { background: var(--primario-oscuro); }
+.btn.peligro { color: #b42318; border-color: #fda29b; margin-left: 6px; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.toast { background: #101828; color: #fff; padding: 10px 14px; border-radius: 8px; width: fit-content; margin-bottom: 16px; }
+
+/* Modal */
+.overlay { position: fixed; inset: 0; background: rgba(16,24,40,.5); display: grid; place-items: center; z-index: 50; }
+.modal { background: #fff; padding: 24px; border-radius: 12px; width: min(460px, 92vw); max-height: 90vh; overflow-y: auto; display: grid; gap: 12px; }
+.modal h3 { margin: 0; }
+.modal label { display: grid; gap: 4px; font-size: 14px; }
+.modal input, .modal select, .modal textarea { padding: 9px 10px; border: 1px solid var(--borde); border-radius: 8px; font-family: inherit; font-size: 14px; }
+.botones { display: flex; justify-content: flex-end; gap: 8px; }
+.error-campo { color: #b42318; font-size: 12px; }
+.graficas { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px; }
+.grafica { position: relative; height: 320px; }

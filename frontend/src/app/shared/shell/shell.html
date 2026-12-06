@@ -4,7 +4,7 @@
 
 <div class="layout">
   <nav class="sidebar">
-    @for (item of menu; track item.ruta) {
+    @for (item of menu(); track item.ruta) {
       <a [routerLink]="item.ruta" routerLinkActive="active">{{ item.texto }}</a>
     }
     <button class="Exit" (click)="salir()">Salir</button>

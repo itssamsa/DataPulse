@@ -6,6 +6,9 @@ import { Dashboard } from './pages/dashboard/dashboard';
 import { Talento } from './pages/talento/talento';
 import { Gestion } from './pages/gestion/gestion';
 import { Control } from './pages/control/control';
+import { roleGuard } from './core/role-guard';
+import { Actividades } from './pages/actividades/actividades';
+import { Analisis } from './pages/analisis/analisis';
 
 export const routes: Routes = [
   { path: 'login', component: Login },
@@ -19,6 +22,9 @@ export const routes: Routes = [
       { path: 'control', component: Control },
       { path: 'gestion', component: Gestion },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      { path: 'talento', component: Talento, canActivate: [roleGuard(['Administrador'])] },
+      { path: 'actividades', component: Actividades },
+      { path: 'analisis', component: Analisis },
     ],
   },
   { path: '**', redirectTo: '' },

@@ -1,0 +1,16 @@
+.carpetas { display: flex; gap: 16px; flex-wrap: wrap; }
+.carpeta {
+  text-align: center;
+  cursor: pointer;
+  font-size: 13px;
+  background: var(--superficie);
+  padding: 16px 22px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  transition: transform .15s, box-shadow .15s;
+}
+.carpeta:hover { transform: translateY(-3px); box-shadow: var(--sombra-fuerte); }
+.carpeta span { font-size: 40px; display: block; }
+
+.panel h3 { padding-bottom: 10px; border-bottom: 1px solid var(--borde); }

@@ -12,13 +12,15 @@ interface Documento {
   selector: 'app-gestion',
   imports: [FormsModule, KpiCard],
   templateUrl: './gestion.html',
+  styleUrl: './gestion.css',
 })
+
 export class Gestion {
   kpis = [
-    { titulo: 'Total Documentos', valor: '2,470' },
-    { titulo: 'Abiertos', valor: 876 },
-    { titulo: 'Sin Leer', valor: 12 },
-    { titulo: 'Archivados', valor: 383 },
+    { titulo: 'Total Documentos', valor: '2,470', icono: '📚', color: '#4f46e5' },
+    { titulo: 'Abiertos', valor: 876, icono: '📂', color: '#0ea5e9' },
+    { titulo: 'Sin Leer', valor: 12, icono: '📩', color: '#f59e0b' },
+    { titulo: 'Archivados', valor: 383, icono: '🗄️', color: '#6b7280' },
   ];
 
   carpetas = [

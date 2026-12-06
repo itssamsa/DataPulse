@@ -1,24 +1,52 @@
-<h3>Indicadores</h3>
+<div class="barra">
+  <h3>Indicadores</h3>
+  <button class="btn primario" (click)="abrirForm()">+ Registrar usuario</button>
+</div>
+<br>
+@if (mensaje()) { 
+  <div class="toast">{{ mensaje() }}</div>
+}
 
 <div class="cards-row">
-  @for (k of kpis; track k.titulo) {
+  @for (k of kpis(); track k.titulo) {
     <app-kpi-card [titulo]="k.titulo" [valor]="k.valor" />
   }
 </div>
 
-<input type="text" class="buscador" placeholder="🔍 Buscar empleado..."
+<input type="text" class="buscador" placeholder="🔍 Buscar por cédula, nombre, correo o rol..."
        [(ngModel)]="busqueda">
 
 <div class="panel">
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
   <table>
     <thead>
-      <tr><th>Nombre</th><th>Cargo</th><th>Estado</th></tr>
+      <tr>
+        <th>Cédula</th><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Acciones</th>
+      </tr>
     </thead>
     <tbody>
-      @for (e of filtrados(); track e.nombre) {
-        <tr><td>{{ e.nombre }}</td><td>{{ e.cargo }}</td><td>{{ e.estado }}</td></tr>
-      } @empty {
-        <tr><td colspan="3">Sin resultados</td></tr>
+      @if (cargando()) {
+        <tr><td colspan="6">Cargando...</td></tr>
+      } @else {
+        @for (u of filtrados(); track u.cedula) {
+          <tr>
+            <td>{{ u.cedula }}</td>
+            <td>{{ u.nombre }}</td>
+            <td>{{ u.correo }}</td>
+            <td>{{ u.rol }}</td>
+            <td [class.estado-activo]="u.estado" [class.estado-inactivo]="!u.estado">
+              {{ u.estado ? 'Activo' : 'Inactivo' }}
+            </td>
+            <td>
+              <button class="btn" (click)="abrirForm(u)">Editar</button>@if (u.estado) {<button class="btn peligro" (click)="desactivar(u)">Desactivar</button>}
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="6">Sin resultados</td></tr>
+        }
       }
     </tbody>
   </table>
@@ -37,3 +65,56 @@
     <p>{{ d }}</p>
   }
 </div>
+
+@if (mostrarForm()) {
+  <div class="overlay" (click)="cerrarForm()">
+    <form class="modal" [formGroup]="form" (ngSubmit)="guardar()"
+          (click)="$event.stopPropagation()">
+      <h3>{{ editando() ? 'Editar usuario' : 'Registrar usuario' }}</h3>
+
+      <label>Cédula
+        <input formControlName="cedula">
+      </label>
+
+      <label>Nombre completo
+        <input formControlName="nombre">
+      </label>
+
+      <label>Correo
+        <input formControlName="correo" type="email">
+        @if (form.controls.correo.touched && form.controls.correo.invalid) {
+          <span class="error-campo">Escribe un correo válido</span>
+        }
+      </label>
+
+      <label>{{ editando() ? 'Contraseña (escribe la actual o una nueva)' : 'Contraseña' }}
+        <input formControlName="password" type="password" autocomplete="new-password">
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <span class="error-campo">Mínimo 6 caracteres</span>
+        }
+      </label>
+
+      <label>Rol
+        <select formControlName="rol">
+          <option value="Administrador">Administrador</option>
+          <option value="Analista">Analista</option>
+          <option value="Usuario general">Usuario general</option>
+        </select>
+      </label>
+      @if (editando()) {
+        <label>
+          <span><input type="checkbox" formControlName="estado"> Usuario activo</span>
+        </label>
+}
+
+      @if (errorForm()) {
+        <p class="error">{{ errorForm() }}</p>
+      }
+
+      <div class="botones">
+        <button type="button" class="btn" (click)="cerrarForm()">Cancelar</button>
+        <button type="submit" class="btn primario" [disabled]="form.invalid">Guardar</button>
+      </div>
+    </form>
+  </div>
+}

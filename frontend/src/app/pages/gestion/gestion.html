@@ -2,7 +2,7 @@
 
 <div class="cards-row">
   @for (k of kpis; track k.titulo) {
-    <app-kpi-card [titulo]="k.titulo" [valor]="k.valor" />
+    <app-kpi-card [titulo]="k.titulo" [valor]="k.valor" [icono]="k.icono" [color]="k.color" />
   }
 </div>
 

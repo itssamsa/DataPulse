@@ -17,7 +17,9 @@ interface Auditoria {
   selector: 'app-control',
   imports: [FormsModule, KpiCard],
   templateUrl: './control.html',
+  styleUrl: './control.css',
 })
+
 export class Control {
   vista = signal<Vista>('home');
 
@@ -56,6 +58,15 @@ export class Control {
   responsable = '';
   fecha = '';
   estado: EstadoAuditoria | '' = '';
+
+  claseEtiqueta(valor: string) {
+  const mapa: Record<string, string> = {
+    Activa: 'on', Cerrada: 'off', Pendiente: 'warn',
+    Abierto: 'off', 'En revisión': 'warn',
+    P1: 'off', P2: 'warn', P3: 'info',
+  };
+  return 'pill ' + (mapa[valor] ?? 'info');
+}
 
   ir(v: Vista) {
     this.vista.set(v);

@@ -8,24 +8,7 @@ import { UsuariosService, UsuarioItem } from '../../core/usuarios.service';
   selector: 'app-talento',
   imports: [FormsModule, ReactiveFormsModule,KpiCard],
   templateUrl: './talento.html',
-  styles: [`
-    .estado-activo { color: #027a48; font-weight: 600; }
-    .estado-inactivo { color: #b42318; font-weight: 600; }
-    .error { color: #b42318; }
-    .barra { display: flex; justify-content: space-between; align-items: center; }
-    .btn { padding: 8px 14px; border: 1px solid #d0d5dd; background: #fff; border-radius: 8px; cursor: pointer; }
-    .btn.primario { background: #2563eb; border-color: #2563eb; color: #fff; }
-    .btn:disabled { opacity: .5; cursor: not-allowed; }
-    .btn.peligro { color: #b42318; border-color: #fda29b; margin-left: 6px; }
-    .toast { background: #101828; color: #fff; padding: 10px 14px; border-radius: 8px; width: fit-content; margin-bottom: 12px; }
-    .overlay { position: fixed; inset: 0; background: rgba(16,24,40,.5); display: grid; place-items: center; z-index: 50; }
-    .modal { background: #fff; padding: 24px; border-radius: 12px; width: min(440px, 92vw); display: grid; gap: 12px; }
-    .modal h3 { margin: 0; }
-    .modal label { display: grid; gap: 4px; font-size: 14px; }
-    .modal input, .modal select { padding: 9px 10px; border: 1px solid #d0d5dd; border-radius: 8px; }
-    .botones { display: flex; justify-content: flex-end; gap: 8px; }
-    .error-campo { color: #b42318; font-size: 12px; }
-  `],
+  styleUrl: './talento.css',
 })
 
 export class Talento implements OnInit {
@@ -51,22 +34,26 @@ export class Talento implements OnInit {
   cargando = signal(false);
   error = signal('');
   busqueda = signal('');
+  filtroEstado = signal<'todos' | 'activos' | 'inactivos'>('todos');
 
   kpis = computed(() => {
-    const lista = this.usuarios();
-    return [
-      { titulo: 'Total de usuarios', valor: lista.length },
-      { titulo: 'Usuarios activos', valor: lista.filter(u => u.estado).length },
-      { titulo: 'Usuarios inactivos', valor: lista.filter(u => !u.estado).length },
-    ];
-  });
+  const lista = this.usuarios();
+  return [
+    
+    { titulo: 'Total de usuarios', valor: lista.length, icono: '👥' },
+    { titulo: 'Usuarios activos', valor: lista.filter(u => u.estado).length, icono: '✅' },
+    { titulo: 'Usuarios inactivos', valor: lista.filter(u => !u.estado).length, icono: '⛔' },
+  ];
+});
 
-  filtrados = computed(() => {
-    const q = this.busqueda().toLowerCase();
-    return this.usuarios().filter(u =>
-      [u.cedula, u.nombre, u.correo, u.rol].some(c => c.toLowerCase().includes(q))
-    );
-  });
+filtrados = computed(() => {
+  const q = this.busqueda().toLowerCase();
+  const f = this.filtroEstado();
+  return this.usuarios().filter(u =>
+    (f === 'todos' || (f === 'activos' ? u.estado : !u.estado)) &&
+    [u.cedula, u.nombre, u.correo, u.rol].some(c => c.toLowerCase().includes(q))
+  );
+});
 
   documentos = ['📄 Contrato laboral', '📄 Afiliación EPS', '📄 Afiliación ARL'];
 

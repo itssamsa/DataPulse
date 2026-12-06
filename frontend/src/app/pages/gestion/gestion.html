@@ -1,35 +1,163 @@
-<h3>Indicadores</h3>
-
-<div class="cards-row">
-  @for (k of kpis; track k.titulo) {
-    <app-kpi-card [titulo]="k.titulo" [valor]="k.valor" [icono]="k.icono" [color]="k.color" />
+<div class="barra">
+  <h3>Gestión Documental</h3>
+  @if (puedeEditar()) {
+    <button class="btn primario" (click)="abrir()">+ Registrar documento</button>
   }
 </div>
 
-<input type="text" class="buscador" placeholder="🔍 Buscar documento..."
-       [(ngModel)]="busqueda">
+@if (mensaje()) {
+  <div class="toast">{{ mensaje() }}</div>
+}
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+<div class="cards-row">
+  @for (k of kpis(); track k.titulo) {
+    <app-kpi-card [titulo]="k.titulo" [valor]="k.valor" [icono]="k.icono"
+                  [color]="k.color" [detalle]="k.detalle" />
+  }
+</div>
+
+<input type="text" class="buscador" placeholder="🔍 Buscar por código, nombre o área..."
+       [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)">
 
 <div class="panel">
   <h3>Carpetas</h3>
   <div class="carpetas">
-    @for (c of carpetas; track c.nombre) {
-      <div class="carpeta"><span>{{ c.icono }}</span>{{ c.nombre }}</div>
+    <button class="carpeta" [class.activa]="carpetaActiva() === 'todas'" (click)="carpetaActiva.set('todas')">
+      <span class="ic">📚</span>
+      <span>Todos</span>
+      <small>{{ documentos().length }}</small>
+    </button>
+    <button class="carpeta" [class.activa]="carpetaActiva() === 'mis'" (click)="carpetaActiva.set('mis')">
+      <span class="ic">📁</span>
+      <span>Mis archivos</span>
+      <small>{{ conteoMis() }}</small>
+    </button>
+    @for (c of carpetas; track c.clave) {
+      <button class="carpeta" [class.activa]="carpetaActiva() === c.clave" (click)="carpetaActiva.set(c.clave)">
+        <span class="ic">{{ c.icono }}</span>
+        <span>{{ c.clave }}</span>
+        <small>{{ conteoCarpeta(c.clave) }}</small>
+      </button>
     }
   </div>
 </div>
 
 <div class="panel">
-  <h3>Listado de Documentos</h3>
+  <h3>Listado de documentos</h3>
   <table>
     <thead>
-      <tr><th>Código</th><th>Área</th><th>Estado</th></tr>
+      <tr>
+        <th>Código</th><th>Nombre</th><th>Área</th><th>Carpeta</th>
+        <th>Estado</th><th>Archivo</th><th>Registrado</th>
+        @if (puedeEditar()) { <th>Acciones</th> }
+      </tr>
     </thead>
     <tbody>
-      @for (d of filtrados(); track d.codigo) {
-        <tr><td>{{ d.codigo }}</td><td>{{ d.area }}</td><td>{{ d.estado }}</td></tr>
+      @for (d of filtrados(); track d.id) {
+        <tr>
+          <td><strong>{{ d.codigo }}</strong></td>
+          <td>
+            {{ d.nombre }}
+            @if (d.descripcion) { <div class="detalle">{{ d.descripcion }}</div> }
+          </td>
+          <td>{{ d.area }}</td>
+          <td>{{ d.carpeta }}</td>
+          <td><span [class]="claseEstado(d.estado)">{{ d.estado }}</span></td>
+          <td>
+            @if (d.archivo_nombre) {
+              <button class="btn" [disabled]="descargando() === d.id" (click)="descargar(d)">
+                {{ descargando() === d.id ? 'Descargando...' : '⬇ Descargar' }}
+              </button>
+              <div class="detalle">{{ d.archivo_nombre }} · {{ tamano(d.archivo_tamano) }}</div>
+            } @else {
+              <span class="detalle">Sin archivo</span>
+            }
+          </td>
+          <td>
+            {{ fecha(d.fecha_creacion) }}
+            <div class="detalle">{{ d.creado_por_nombre }}</div>
+          </td>
+          @if (puedeEditar()) {
+            <td>
+              <button class="btn" (click)="abrir(d)">Editar</button>
+              @if (d.estado !== 'Archivado') {
+                <button class="btn" (click)="cambiarEstado(d, 'Archivado')">Archivar</button>
+              } @else {
+                <button class="btn" (click)="cambiarEstado(d, 'Activo')">Reactivar</button>
+              }
+              @if (esAdmin()) {
+                <button class="btn peligro" (click)="desactivar(d)">Desactivar</button>
+              }
+            </td>
+          }
+        </tr>
       } @empty {
-        <tr><td colspan="3">Sin resultados</td></tr>
+        <tr><td colspan="8">No hay documentos para mostrar.</td></tr>
       }
     </tbody>
   </table>
 </div>
+
+@if (modalAbierto()) {
+  <div class="overlay" (click)="cerrar()">
+    <form class="modal" [formGroup]="form" (ngSubmit)="guardar()" (click)="$event.stopPropagation()">
+      <h3>{{ editando() ? 'Editar documento' : 'Registrar documento' }}</h3>
+
+      <label>Nombre
+        <input formControlName="nombre">
+        @if (form.controls.nombre.touched && form.controls.nombre.invalid) {
+          <span class="error-campo">Mínimo 3 caracteres</span>
+        }
+      </label>
+
+      <label>Área
+        <input formControlName="area" placeholder="Ej: Jurídica, Finanzas, RRHH, TI">
+        @if (form.controls.area.touched && form.controls.area.invalid) {
+          <span class="error-campo">Mínimo 2 caracteres</span>
+        }
+      </label>
+
+      <label>Carpeta
+        <select formControlName="carpeta">
+          @for (c of carpetas; track c.clave) {
+            <option [value]="c.clave">{{ c.clave }}</option>
+          }
+        </select>
+      </label>
+
+      <label>Estado
+        <select formControlName="estado">
+          @for (e of estados; track e) {
+            <option [value]="e">{{ e }}</option>
+          }
+        </select>
+      </label>
+
+      <label>Descripción (opcional)
+        <textarea formControlName="descripcion" rows="3"></textarea>
+      </label>
+
+      <div class="subida">
+        <span class="subida-titulo">Archivo (opcional)</span>
+        @if (editando()?.archivo_nombre; as actual) {
+          <span class="detalle">Archivo actual: {{ actual }}. Si subes otro, lo reemplaza.</span>
+        }
+        <input type="file" (change)="onArchivo($event)"
+               accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.png,.jpg,.jpeg">
+        <span class="detalle">Máximo 10 MB. PDF, Word, Excel, PowerPoint, texto o imagen.</span>
+      </div>
+
+      @if (errorForm()) { <p class="error">{{ errorForm() }}</p> }
+
+      <div class="botones">
+        <button type="button" class="btn" (click)="cerrar()">Cancelar</button>
+        <button type="submit" class="btn primario" [disabled]="form.invalid || guardando()">
+          {{ guardando() ? 'Guardando...' : 'Guardar' }}
+        </button>
+      </div>
+    </form>
+  </div>
+}

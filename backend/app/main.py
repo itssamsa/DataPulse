@@ -5,12 +5,23 @@ from app.routes.reportes import router as reportes_router
 from app.routes.empresas import router as empresas_router
 from app.routes.actividades import router as actividades_router
 from app.routes.analisis import router as analisis_router
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(
     title="DataPulse API",
     version="1.0.0"
 )
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:4200",
+        "http://127.0.0.1:4200",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 app.include_router(usuarios_router)
 app.include_router(metricas_router)

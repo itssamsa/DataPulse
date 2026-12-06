@@ -62,6 +62,30 @@ def crear_usuario(
         "id": str(resultado.inserted_id)
     }
 
+# Listar usuarios de una empresa: solamente administrador
+@router.get("/usuarios/empresa/{empresa_id}")
+def listar_usuarios_empresa(
+    empresa_id: str,
+    administrador: dict = Depends(requiere_rol("Administrador"))
+):
+
+    if empresa_id != administrador["empresa_id"]:
+        raise HTTPException(
+            status_code=403,
+            detail="No tienes acceso a esta empresa"
+        )
+
+    usuarios = list(
+        db.usuarios.find(
+            {"empresa_id": empresa_id},
+            {
+                "_id": 0,
+                "password": 0
+            }
+        )
+    )
+
+    return usuarios
 
 # Obtener usuario por cédula: solamente administrador
 @router.get("/usuarios/{empresa_id}/{cedula}")
@@ -95,32 +119,6 @@ def obtener_usuario(
         )
 
     return usuario
-
-
-# Listar usuarios de una empresa: solamente administrador
-@router.get("/usuarios/empresa/{empresa_id}")
-def listar_usuarios_empresa(
-    empresa_id: str,
-    administrador: dict = Depends(requiere_rol("Administrador"))
-):
-
-    if empresa_id != administrador["empresa_id"]:
-        raise HTTPException(
-            status_code=403,
-            detail="No tienes acceso a esta empresa"
-        )
-
-    usuarios = list(
-        db.usuarios.find(
-            {"empresa_id": empresa_id},
-            {
-                "_id": 0,
-                "password": 0
-            }
-        )
-    )
-
-    return usuarios
 
 
 # Actualizar usuario: solamente administrador

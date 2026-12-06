@@ -12,19 +12,34 @@ export class Login {
   private auth = inject(Auth);
   private router = inject(Router);
 
-  usuario = '';
+  correo = '';
   contrasena = '';
+  empresaId = '';
   error = signal('');
+  cargando = signal(false);
 
   iniciarSesion() {
-    if (!this.usuario || !this.contrasena) {
+    if (!this.correo || !this.contrasena || !this.empresaId) {
       this.error.set('Por favor completa todos los campos.');
       return;
     }
-    if (this.auth.login(this.usuario, this.contrasena)) {
-      this.router.navigate(['/dashboard']);
-    } else {
-      this.error.set('Usuario o contraseña incorrectos.');
-    }
+
+    this.error.set('');
+    this.cargando.set(true);
+
+    this.auth.login(this.correo, this.contrasena, this.empresaId).subscribe({
+      next: () => {
+        this.cargando.set(false);
+        this.router.navigate(['/dashboard']);
+      },
+      error: e => {
+        this.cargando.set(false);
+        this.error.set(
+          e.status === 401
+            ? 'Correo, contraseña o empresa incorrectos.'
+            : 'No se pudo conectar con el servidor.'
+        );
+      },
+    });
   }
 }

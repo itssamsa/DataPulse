@@ -1,21 +1,56 @@
-<h3>Indicadores Clave</h3>
+<div class="saludo">
+  <h2>¡Hola, {{ nombre() }}! 👋</h2>
+  <p>Este es el resumen de tu empresa.</p>
+</div>
 
-<div class="cards-row">
-  @for (k of kpis; track k.titulo) {
-    <app-kpi-card [titulo]="k.titulo" [valor]="k.valor" />
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+<div class="kpis">
+  @for (k of kpis(); track k.titulo) {
+    <button class="kpi" (click)="irA(k.ruta)" [style.--color]="k.color">
+      <span class="kpi-icono">{{ k.icono }}</span>
+      <span class="kpi-info">
+        <small>{{ k.titulo }}</small>
+        <strong>{{ k.valor }}</strong>
+      </span>
+    </button>
   }
 </div>
 
 <div class="panel">
-  <h3>Actividad Reciente</h3>
-  @for (a of actividad; track a) {
-    <p>{{ a }}</p>
-  }
+  <h3>Nivel de cumplimiento</h3>
+  <div class="barra">
+    <div class="relleno" [style.width.%]="cumplimiento()"></div>
+  </div>
+  <p class="barra-texto">
+    {{ cumplimiento() }}% de las actividades completadas
+  </p>
 </div>
 
-<div class="panel">
-  <h3>Alertas del Sistema</h3>
-  @for (a of alertas; track a) {
-    <div class="alerta">{{ a }}</div>
-  }
+<div class="dos-columnas">
+  <div class="panel">
+    <h3>Actividad reciente</h3>
+    @for (a of recientes(); track a.id) {
+      <div class="actividad">
+        <span class="act-icono">📋</span>
+        <div>
+          <p>{{ a.nombre }}</p>
+          <small>{{ a.area }} · {{ a.estado }} · {{ a.fecha_inicio }}</small>
+        </div>
+      </div>
+    } @empty {
+      <p class="vacio">Aún no hay actividades registradas.</p>
+    }
+  </div>
+
+  <div class="panel">
+    <h3>Alertas del sistema</h3>
+    @for (a of alertas(); track a.texto) {
+      <div [class]="'alerta ' + a.tipo">{{ a.icono }} {{ a.texto }}</div>
+    } @empty {
+      <p class="vacio">No hay alertas pendientes 🎉</p>
+    }
+  </div>
 </div>

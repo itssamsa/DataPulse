@@ -5,6 +5,9 @@ from app.routes.reportes import router as reportes_router
 from app.routes.empresas import router as empresas_router
 from app.routes.actividades import router as actividades_router
 from app.routes.analisis import router as analisis_router
+from app.routes.auditorias import router as auditorias_router
+from app.routes.alertas import router as alertas_router
+from app.routes.indicadores import router as indicadores_router
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(
@@ -29,3 +32,6 @@ app.include_router(reportes_router)
 app.include_router(empresas_router)
 app.include_router(actividades_router)
 app.include_router(analisis_router)
+app.include_router(auditorias_router)
+app.include_router(alertas_router)
+app.include_router(indicadores_router)
